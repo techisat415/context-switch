@@ -115,7 +115,7 @@ export function ResultsScreen() {
             top +
             (leaders.length > 1 ? " each)" : ")")
           : "No notifications opened."}{" "}
-        Adaptive AI unavailable.
+        {/* Adaptive AI unavailable. */}
       </p>
       <b>Session debrief · Local</b>
       <p aria-live="polite">{report?.summary ?? "Reading session log…"}</p>

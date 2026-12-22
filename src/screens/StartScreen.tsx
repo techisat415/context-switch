@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { preview, send } from "../components/session";
+import { send } from "../components/session";
 import { Sound, tone, unlock } from "../components/audio";
 
 import { Mascot } from "../components/Mascot";
@@ -35,15 +35,16 @@ export function StartScreen() {
       </div>
       <footer>
         <span className="boot">▰▰▰　RAM ONLINE · SYSTEM READY</span>
-        {preview ? "UI PREVIEW · SAMPLE DATA" : "180 SEC SESSION"}
+        180 SEC · COMPLETE 4 OF 6
       </footer>
       {help && (
         <div className="shade">
           <section className="dialog">
             <h3>How to play</h3>
             <p>
-              Pick a task. Repeat tiles, rebuild phrases or hit the target to
-              fill its progress bar before time runs out.
+              Complete at least four tasks before the session ends. Repeat
+              tiles, rebuild phrases or hit the target to fill its progress bar
+              before time runs out.
             </p>
             <p>
               Switching costs time and keeps tasks in RAM. Clear memory releases

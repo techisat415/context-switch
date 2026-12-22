@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { generateDebrief } from "../ai/aiClient";
 import type { Debrief } from "../shared/types";
-import { useGame, time, send, preview } from "../components/session";
+import { useGame, time, send } from "../components/session";
 import { Mascot } from "../components/Mascot";
 import { distribution } from "../components/metrics";
 import { DebriefSchema } from "../shared/schemas";
@@ -25,16 +25,22 @@ export function ResultsScreen() {
     const timer = setTimeout(() => {
       if (live) set(fallback);
     }, 8000);
-    if (preview) set(fallback);
-    else
-      generateDebrief(stats)
-        .then((r) => {
-          if (live) set(DebriefSchema.parse(r));
-        })
-        .catch(() => {
-          if (live) set(fallback);
-        })
-        .finally(() => clearTimeout(timer));
+
+    generateDebrief(stats)
+      .then((r) => {
+        if (live) {
+          const data = DebriefSchema.parse(r);
+          set(
+            data.observations.length || data.strategies.length
+              ? data
+              : fallback,
+          );
+        }
+      })
+      .catch(() => {
+        if (live) set(fallback);
+      })
+      .finally(() => clearTimeout(timer));
     return () => {
       live = false;
       clearTimeout(timer);
@@ -52,7 +58,7 @@ export function ResultsScreen() {
   return (
     <section className={"results dialog " + (won ? "victory" : "crash")}>
       <Mascot />
-      <small>{preview ? "Sample results" : "BrainOS / Session report"}</small>
+      <small>BrainOS / Session report · Goal 4 of 6</small>
       <h3>{won ? "Session cleared" : "Session failed"}</h3>
       <div className="report-grid">
         {[
@@ -99,7 +105,7 @@ export function ResultsScreen() {
         Alerts　{total(stats.shownEvents)} shown · {total(stats.openedEvents)}{" "}
         opened · {total(stats.ignoredEvents)} ignored
       </p>
-      <b>AI adaptation report</b>
+      <b>Notification activity</b>
       <p>
         {top
           ? "Most opened · " +
@@ -108,9 +114,9 @@ export function ResultsScreen() {
             top +
             (leaders.length > 1 ? " each)" : ")")
           : "No notifications opened."}{" "}
-        Targeting history unavailable.
+        Adaptive AI unavailable.
       </p>
-      <b>Session debrief</b>
+      <b>Session debrief · Local</b>
       <p aria-live="polite">{report?.summary ?? "Reading session log…"}</p>
       {report &&
         [...report.observations, ...report.strategies].map((s, i) => (

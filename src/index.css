@@ -692,13 +692,7 @@ button {
   width: 36px;
   margin: 0;
 }
-.sample {
-  padding: 2px 6px;
-  box-shadow: none;
-  font-weight: 400;
-  background: transparent;
-  border-color: transparent;
-}
+
 .workspace {
   width: min(94%, 1510px);
   margin: auto;
@@ -885,7 +879,7 @@ article.failed .sprite {
 .selectTask:enabled:hover small:not(.projection) {
   color: var(--text-primary);
 }
-.status .sample,
+
 .tiles button {
   font-family: var(--mono);
 }
@@ -1758,5 +1752,62 @@ nav button,
   .rain::before,
   .rain::after {
     animation: none;
+  }
+}
+.room:not(.idle) .scene {
+  background-image: url("./assets/apartment.jpg");
+}
+.room:not(.idle) .scene > :not(.rain) {
+  display: none;
+}
+.room:not(.idle) .rain {
+  inset: 19% 10% 26% 2%;
+  clip-path: none;
+  opacity: 0.55;
+}
+nav button {
+  position: relative;
+}
+nav button:is(.completed, .failed) .sprite {
+  opacity: 0.68;
+}
+nav button:is(.completed, .failed, .suspended):after {
+  position: absolute;
+  top: 4px;
+  right: 17%;
+  border-radius: 4px;
+  background: var(--background);
+  padding: 2px 4px;
+  font: 600 12px var(--mono);
+}
+nav button.completed:after {
+  content: "✓";
+  color: var(--sage);
+}
+nav button.failed:after {
+  content: "×";
+  color: var(--danger-text);
+}
+nav button.suspended:after {
+  content: "Ⅱ";
+  color: var(--lav-text);
+}
+.status span {
+  color: var(--text-primary);
+}
+@media (max-width: 850px) {
+  .workspace nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    grid-column: 1/-1;
+  }
+  .workspace nav button {
+    width: 90px;
+    font-size: 11px;
+  }
+  .workspace nav .sprite {
+    width: 30px;
   }
 }

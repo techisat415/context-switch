@@ -1,8 +1,7 @@
 import { Room } from "./components/Room";
 import { useEffect } from "react";
-import { startGameLoop } from "./engine/gameLoop";
-import { startEventManager } from "./ai/eventManager";
-import { store, send, useGame, preview } from "./components/session";
+import { startRuntime } from "./components/runtime";
+import { store, send, useGame } from "./components/session";
 import { tone, useRain } from "./components/audio";
 import { StartScreen } from "./screens/StartScreen";
 import { GameScreen } from "./screens/GameScreen";
@@ -13,7 +12,7 @@ export default function App() {
   useRain(phase === "running");
   const active = phase === "running" || phase === "paused";
   useEffect(() => {
-    if (!active) return;
+    if (phase !== "running") return;
     const read = () => store.getState().game;
     const hide = () => {
       if (document.hidden && read().phase === "running")
@@ -21,14 +20,7 @@ export default function App() {
     };
     document.addEventListener("visibilitychange", hide);
     hide();
-    const stop = startGameLoop((a) => {
-      if (read().phase === "running") send(a);
-    });
-    const cancel = preview
-      ? undefined
-      : startEventManager(read, (a) => {
-          if (read().phase === "running") send(a);
-        });
+    const stop = startRuntime();
     const unsubscribe = store.subscribe(({ game: g }, { game: p }) => {
       if (g.phase === "lost") tone(120);
       else if (
@@ -59,10 +51,10 @@ export default function App() {
     return () => {
       unsubscribe();
       stop();
-      cancel?.();
+
       document.removeEventListener("visibilitychange", hide);
     };
-  }, [active]);
+  }, [phase]);
   return (
     <main>
       <Room />

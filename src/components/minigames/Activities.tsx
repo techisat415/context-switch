@@ -1,5 +1,6 @@
 import { Grocery } from "./Grocery";
-import { app, Sprite } from "../Icons";
+import { app } from "../../engine/taskPool";
+import { Sprite } from "../Icons";
 import { useEffect, useRef, useState } from "react";
 import type { MiniGameProps, Task } from "../../shared/types";
 import { MemoryGame } from "./MemoryGame";
@@ -184,17 +185,18 @@ function Puzzle({
 
 export function Activity({ task, level }: { task: Task; level: number }) {
   const [burst, pulse] = useState(0);
-  const title = task.title.toLowerCase();
-  const kind: Kind | null = /grocer|shop/.test(title)
-    ? "shopping"
-    : /binary|search|dsa/.test(title)
-      ? "numbers"
-      : /mentor|reply|mail/.test(title)
-        ? "message"
-        : /essay|outline/.test(title)
-          ? "essay"
-          : null;
-  const timing = !kind && (/call/.test(title) || task.category === "social");
+  const name = app(task);
+  const kind: Kind | null =
+    name === "GroceryList"
+      ? "shopping"
+      : name === "CodeLab"
+        ? "numbers"
+        : name === "CampusMail"
+          ? "message"
+          : name === "Essay Editor"
+            ? "essay"
+            : null;
+  const timing = name === "CallHome";
   const props: MiniGameProps = {
     taskId: task.id,
     difficulty: level,

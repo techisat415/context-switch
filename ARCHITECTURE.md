@@ -6,7 +6,7 @@ The game loop emits fixed 100 ms ticks and returns a cleanup function. The targe
 
 The event manager will asynchronously request proposals from the AI client and dispatch RECEIVE_EVENT. Only the engine may apply resource changes. Use local notifications when the provider is unavailable. Keep provider credentials inside Vercel Functions under api/.
 
-Currently only lifecycle transitions and event receipt are wired into the reducer. Tick processing, gameplay, event scheduling and remote generation remain open.
+The Zustand store selects one task per installed app from the 20 templates in src/engine/taskPool.ts on an idle START_GAME. It passes those six copies into the deterministic reducer and remembers the last lineup to avoid identical replays. For deterministic simulations, supply the initial tasks explicitly. The engine handles gameplay and event responses. AI scheduling and remote generation remain open.
 
 ## Ownership
 
@@ -18,7 +18,7 @@ Everyone owns src/shared/. Discuss public contract changes with the team before 
 
 ## Reactive desktop
 
-App owns one clock and one live event manager per run. Hidden tabs pause until manual resume. Leaving the run cleans up subscriptions, timers and requests. The default development storyboard exercises UI states while the reducer is incomplete. Use ?live to exercise the real integration and remove the preview default before release.
+App starts the clock and event manager while running. Pausing or ending the run stops both and invalidates late callbacks. Hidden tabs pause until manual resume. Development and production both use the same game store.
 
 Desktop shortcuts, the process strip and Task Manager share one task selection flow. It previews incremental RAM and asks before a critical allocation. The RAM inspector reconciles loaded tasks with reported usage. Window movement and stacking stay local. Suspension and closure dispatch engine actions. The mascot, warning colors, recovery effects and context loader observe state transitions. Animation never gates engine time.
 

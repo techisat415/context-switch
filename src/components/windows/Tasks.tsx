@@ -5,7 +5,8 @@ import { SWITCH_COOLDOWN_MS } from "../../shared/constants";
 import { projection, canWork } from "../metrics";
 import type { GameEvent, Task } from "../../shared/types";
 import { AppMessage } from "../notifications/NotificationCenter";
-import { app, Sprite, Glyph } from "../Icons";
+import { app } from "../../engine/taskPool";
+import { Sprite, Glyph } from "../Icons";
 
 import { Mascot } from "../Mascot";
 export function TaskManager({

@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import type { GameEvent, Task } from "../../shared/types";
-import { useGame, send, preview, store } from "../session";
+import { useGame, send, store } from "../session";
 import { loaded, projection, pressure } from "../metrics";
 import { Sound, tone } from "../audio";
-import { app, Sprite, Glyph } from "../Icons";
-import { sampleResults } from "../preview";
+import { Sprite, Glyph } from "../Icons";
+import { app, applications } from "../../engine/taskPool";
 import { TaskManager, TaskWindow } from "../windows/Tasks";
 import { NotificationCenter } from "../notifications/NotificationCenter";
 import { ResourceHUD } from "../hud/ResourceHUD";
@@ -150,43 +150,45 @@ export function Desktop() {
           {showMascot && <Mascot />}
           {feedback && <strong>{feedback}　</strong>}
           {low && "Low energy · Take a break　"}
-          {band === "critical" ? (
-            "⚠ Critical RAM · Clear memory"
-          ) : band === "warning" ? (
-            "⚠ Memory pressure · Close suspended tasks"
-          ) : preview ? (
-            <button
-              className="sample"
-              title="View sample results"
-              onClick={sampleResults}
-            >
-              Preview · Sample results
-            </button>
-          ) : (
-            "Finish tasks before their deadlines"
-          )}
-          　{done}/{tasks.length} complete
+          {band === "critical"
+            ? "⚠ Critical RAM · Clear memory"
+            : band === "warning"
+              ? "⚠ Memory pressure · Close suspended tasks"
+              : "Finish tasks before their deadlines"}
+          <span>
+            {done} completed · Goal 4 of {tasks.length}
+          </span>
         </div>
         <div className={"workspace " + (manager ? "" : "solo")}>
           <nav aria-label="Applications">
-            {tasks
-              .filter((t) => t.status !== "completed" && t.status !== "failed")
-              .map((t) => (
+            {applications.map(({ name }) => {
+              const t = tasks.find((task) => app(task) === name);
+              const settled =
+                t?.status === "completed" || t?.status === "failed";
+              return (
                 <button
-                  key={t.id}
+                  key={name}
+                  disabled={!t || settled}
                   title={
-                    t.title +
-                    " · Projected RAM " +
-                    projection(t, ram).total +
-                    "%"
+                    t
+                      ? t.title +
+                        " · " +
+                        t.status +
+                        (settled
+                          ? ""
+                          : " · Projected RAM " +
+                            projection(t, ram).total +
+                            "%")
+                      : name
                   }
-                  className={t.status}
-                  onClick={() => select(t)}
+                  className={t?.status}
+                  onClick={() => t && select(t)}
                 >
-                  <Sprite name={app(t)} />
-                  {app(t)}
+                  <Sprite name={name} />
+                  {name}
                 </button>
-              ))}
+              );
+            })}
           </nav>
           <TaskWindow opened={opened} />
           {manager && (

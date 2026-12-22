@@ -1,19 +1,3 @@
-import type { Task } from "../shared/types";
-
-export function app(t: Task) {
-  if (/binary|search|dsa|code/i.test(t.title)) return "CodeLab";
-  if (/mentor|reply|mail/i.test(t.title)) return "CampusMail";
-  if (/call|phone/i.test(t.title)) return "CallHome";
-  if (/shop|grocer/i.test(t.title)) return "GroceryList";
-  return (
-    {
-      academic: "Essay Editor",
-      career: "CareerPortal",
-      personal: "GroceryList",
-      social: "CallHome",
-    } as const
-  )[t.category];
-}
 const sprites = {
   "Essay Editor": (
     <>

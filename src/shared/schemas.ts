@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type * as T from "./types";
 import type { GameAction } from "./actions";
-import { EVENT_CATEGORIES, MAX_RESOURCE } from "./constants";
+import { EVENT_CATEGORIES, MAX_RESOURCE } from "./constants.js";
 
 const n = z.number().nonnegative(),
   ms = n.int(),

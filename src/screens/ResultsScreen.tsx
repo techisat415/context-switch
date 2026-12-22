@@ -1,0 +1,124 @@
+import { useEffect, useState } from "react";
+import { generateDebrief } from "../ai/aiClient";
+import type { Debrief } from "../shared/types";
+import { useGame, time, send, preview } from "../components/session";
+import { Monitor } from "./StartScreen";
+import { distribution } from "../components/metrics";
+import { DebriefSchema } from "../shared/schemas";
+import { Sound } from "../components/audio";
+export function ResultsScreen() {
+  const stats = useGame((g) => g.stats),
+    score = useGame((g) => g.score),
+    won = useGame((g) => g.phase === "won");
+  const [report, set] = useState<Debrief>();
+  useEffect(() => {
+    let live = true;
+    const fallback = {
+      summary: `You switched tasks ${stats.contextSwitches} times and spent ${time(stats.focusedTimeMs)} focused.`,
+      observations: [],
+      strategies: [
+        stats.peakRamUsage > 70
+          ? "Close suspended tasks to reduce memory pressure."
+          : "Try DND during a long task.",
+      ],
+    };
+    const timer = setTimeout(() => {
+      if (live) set(fallback);
+    }, 8000);
+    if (preview) set(fallback);
+    else
+      generateDebrief(stats)
+        .then((r) => {
+          if (live) set(DebriefSchema.parse(r));
+        })
+        .catch(() => {
+          if (live) set(fallback);
+        })
+        .finally(() => clearTimeout(timer));
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [stats]);
+  const elapsed = useGame((g) => g.elapsedMs);
+  const parts = distribution(stats, elapsed);
+  const top = Math.max(...Object.values(stats.openedEvents));
+  const leaders = Object.entries(stats.openedEvents)
+    .filter(([, n]) => n === top)
+    .map(([key]) => key);
+  const diverted = stats.distractedTimeMs + stats.switchingTimeMs;
+  const total = (counts: Record<string, number>) =>
+    Object.values(counts).reduce((a, b) => a + b, 0);
+  return (
+    <section className="results dialog">
+      <Monitor />
+      <small>{preview ? "Sample results" : "BrainOS / Session report"}</small>
+      <h3>
+        {won ? "Session cleared" : "Session failed"} · {score} pts
+      </h3>
+      <p>
+        {stats.completedTasks} completed · {stats.failedTasks} failed ·{" "}
+        {stats.contextSwitches} switches · {Math.round(stats.peakRamUsage)}%
+        peak RAM
+      </p>
+      {parts.length ? (
+        <>
+          <div className="segments">
+            {parts.map((p) => (
+              <span
+                key={p.label}
+                style={{ background: p.color, width: p.percent + "%" }}
+              />
+            ))}
+          </div>
+          <div className="flex flex-wrap justify-between">
+            {parts.map((p) => (
+              <small key={p.label} style={{ color: p.color }}>
+                {p.label}
+                <br />
+                {time(p.ms)} · {Math.round(p.percent)}%
+              </small>
+            ))}
+          </div>
+          <p>
+            {time(diverted)} spent on distractions and restoring context out of{" "}
+            {time(elapsed)} elapsed.
+          </p>
+        </>
+      ) : (
+        <p>Time totals overlap. Breakdown unavailable.</p>
+      )}
+      <p>
+        Alerts　{total(stats.shownEvents)} shown · {total(stats.openedEvents)}{" "}
+        opened · {total(stats.ignoredEvents)} ignored
+      </p>
+      <b>AI adaptation report</b>
+      <p>
+        {top
+          ? "Most opened · " +
+            leaders.join(", ") +
+            " (" +
+            top +
+            (leaders.length > 1 ? " each)" : ")")
+          : "No notifications opened."}{" "}
+        Targeting history unavailable.
+      </p>
+      <b>Session debrief</b>
+      <p aria-live="polite">{report?.summary ?? "Reading session log…"}</p>
+      {report &&
+        [...report.observations, ...report.strategies].map((s, i) => (
+          <p key={i}>{s}</p>
+        ))}
+      <button
+        className="primary"
+        onClick={() => {
+          send({ type: "RESET_GAME" });
+          send({ type: "START_GAME" });
+        }}
+      >
+        ↻ Restart
+      </button>{" "}
+      <Sound />
+    </section>
+  );
+}

@@ -5,9 +5,9 @@ import { createInitialState } from "./initialState";
 import { difficultyFor } from "./difficulty";
 import { clamp, ramUsedFor } from "./resources";
 import { BALANCE } from "./balance";
+import { clearMemory, closeTask, selectTask, suspendTask } from "./scheduler";
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
-  // Lifecycle actions.
   switch (action.type) {
     case "RESET_GAME":
       return createInitialState();
@@ -25,7 +25,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       break;
   }
 
-  // Gameplay actions are ignored outside the running phase.
   if (state.phase !== "running") {
     return state;
   }
@@ -36,6 +35,18 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         notifications: [...state.notifications, action.event],
       };
+
+    case "SELECT_TASK":
+      return selectTask(state, action.taskId);
+
+    case "SUSPEND_TASK":
+      return suspendTask(state, action.taskId);
+
+    case "CLOSE_TASK":
+      return closeTask(state, action.taskId);
+
+    case "CLEAR_MEMORY":
+      return clearMemory(state);
 
     case "TICK": {
       if (!Number.isFinite(action.deltaMs)) {
@@ -53,7 +64,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       const elapsedMs = state.elapsedMs + dt;
 
-      // Attribute this tick using timer values before decrementing them.
+      // Attribute time using timer values before decrementing them.
       let stats = state.stats;
 
       if (state.breakRemainingMs > 0) {
@@ -78,7 +89,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         };
       }
 
-      // Recover resources according to the state at the start of the tick.
       let energy = state.resources.energy;
       let focus = state.resources.focus;
 
@@ -104,7 +114,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         );
       }
 
-      // Decrease all timers, regardless of which timer received the stat time.
       const breakRemainingMs = Math.max(0, state.breakRemainingMs - dt);
       const distractionRemainingMs = Math.max(
         0,
@@ -112,7 +121,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       );
       const switchCooldownMs = Math.max(0, state.switchCooldownMs - dt);
 
-      // Fail every overdue task that has not already reached a terminal status.
       let score = state.score;
       let failedTasks = stats.failedTasks;
       let activeTaskId = state.activeTaskId;
@@ -141,7 +149,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         failedTasks,
       };
 
-      // Recompute RAM after deadline failures have changed task statuses.
       const ramUsed = ramUsedFor(tasks);
 
       const nextState: GameState = {

@@ -1374,7 +1374,12 @@ aside .respond {
 }
 .room.idle:after {
   background:
-    radial-gradient(ellipse at 50% 47%, #071427be, #07142775 38%, transparent 70%),
+    radial-gradient(
+      ellipse at 50% 47%,
+      #071427be,
+      #07142775 38%,
+      transparent 70%
+    ),
     linear-gradient(#05092573, transparent 28%, transparent 72%, #080c23a8);
 }
 .room.warning .scene {
@@ -1749,5 +1754,104 @@ nav button.suspended:after {
   }
   .workspace nav .sprite {
     width: 30px;
+  }
+}
+
+.results {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-height: 94dvh;
+  overflow-y: auto;
+}
+.results .report-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: transparent;
+  gap: 7px;
+  padding: 0;
+  clear: both;
+}
+.results .report-grid div {
+  background: var(--surface-elevated);
+  padding: 10px 2px;
+  border-radius: 6px;
+  grid-column: auto;
+}
+.report-grid span {
+  color: var(--lav-text);
+}
+.report-block {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 14px;
+}
+.report-block h4 {
+  font: 400 28px/1 var(--display);
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+.results .segments {
+  margin: 12px 0;
+}
+.task-line {
+  display: grid;
+  grid-template-columns: 26px 1fr auto 4ch;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  font: 14px var(--sans);
+}
+.task-line .sprite {
+  width: 24px;
+  height: 24px;
+}
+.task-line span:last-child {
+  text-align: right;
+}
+.target-log,
+.report-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 9px 0 16px;
+}
+.target-log span {
+  background: var(--surface-elevated);
+  padding: 4px 7px;
+  border-radius: 4px;
+  font: 12px var(--mono);
+}
+.review-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  font: 15px/1.45 var(--sans);
+}
+.review-columns ul {
+  list-style: disc;
+  padding-left: 18px;
+}
+.review-columns li {
+  margin: 6px 0;
+}
+.review-columns li::marker {
+  color: var(--sage);
+}
+.report-actions {
+  margin: 20px 0 0;
+}
+@media (max-width: 600px) {
+  .results .report-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .review-columns {
+    grid-template-columns: 1fr;
+  }
+  .task-line {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .results .pip {
+    width: 50px;
   }
 }

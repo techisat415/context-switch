@@ -163,7 +163,7 @@ describe("TICK", () => {
   it("floors deltaMs and caps it at the remaining game duration", () => {
     const state = {
       ...runningState(),
-      elapsedMs: 179900,
+      elapsedMs: 239900,
     };
 
     const next = gameReducer(state, {
@@ -171,7 +171,7 @@ describe("TICK", () => {
       deltaMs: 500.8,
     });
 
-    expect(next.elapsedMs).toBe(180000);
+    expect(next.elapsedMs).toBe(240000);
   });
 
   it("fails an overdue task once and applies its penalty once", () => {

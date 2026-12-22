@@ -1,15 +1,50 @@
-import { useEffect, useState, useRef } from "react";
+import { pattern, useChallenge } from "./challenges";
+import { useCallback, useEffect, useState, useRef } from "react";
 import type { MiniGameProps } from "../../shared/types";
 import { tone } from "../audio";
 
 export function MemoryGame(props: MiniGameProps) {
   return props.disabled ? null : <Round key={props.taskId} {...props} />;
 }
-function pattern(level: number) {
-  return Array.from({ length: level + 2 }, () => Math.floor(Math.random() * 9));
-}
 function Round({ difficulty, onResult }: MiniGameProps) {
-  const [tiles, set] = useState(() => pattern(difficulty));
+  const [round, next] = useState(0);
+  const advance = useCallback(() => next((v) => v + 1), []);
+  return (
+    <Sequence
+      key={round}
+      level={difficulty}
+      onResult={onResult}
+      next={advance}
+    />
+  );
+}
+function Sequence({
+  level,
+  onResult,
+  next,
+}: {
+  level: number;
+  onResult: MiniGameProps["onResult"];
+  next: () => void;
+}) {
+  const data = useChallenge(() => ({
+    tiles: pattern(level),
+    delay: 450 - 30 * level,
+  }));
+  if (!data) return null;
+  return <Recall {...data} onResult={onResult} next={next} />;
+}
+function Recall({
+  tiles,
+  delay,
+  onResult,
+  next,
+}: {
+  tiles: number[];
+  delay: number;
+  onResult: MiniGameProps["onResult"];
+  next: () => void;
+}) {
   const [step, show] = useState(0);
   const [input, enter] = useState<number[]>([]);
   const locked = useRef(false);
@@ -22,15 +57,13 @@ function Round({ difficulty, onResult }: MiniGameProps) {
       () => {
         if (done) {
           locked.current = false;
-          set(pattern(difficulty));
-          enter([]);
-          show(0);
+          next();
         } else show(step + 1);
       },
-      done ? 650 : step % 2 ? 100 : 310,
+      done ? 650 : step % 2 ? 110 : delay,
     );
     return () => clearTimeout(timer);
-  }, [step, watching, done, difficulty]);
+  }, [step, watching, done, delay, next]);
   function press(n: number) {
     if (locked.current || watching) return;
     const next = [...input, n];

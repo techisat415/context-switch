@@ -205,7 +205,7 @@ describe("Steps 1–4 requirements", () => {
 
     state = {
       ...state,
-      elapsedMs: 59_900,
+      elapsedMs: state.tasks.find((t) => t.id === "t-email")!.deadlineMs - 100,
     };
 
     const next = gameReducer(state, {

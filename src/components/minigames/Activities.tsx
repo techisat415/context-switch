@@ -1,4 +1,5 @@
-import {percent} from "../format";
+import { puzzle, signal, useChallenge, type Kind } from "./challenges";
+import { percent } from "../format";
 import { Grocery } from "./Grocery";
 import { app } from "../../engine/taskPool";
 import { Sprite } from "../Icons";
@@ -44,14 +45,25 @@ function Feedback({ score }: { score: number | null }) {
         ? "　"
         : (score >= 0.8 ? "✓ Nice work" : "Try again") +
           " · " +
-          percent(score*100)}
+          percent(score * 100)}
     </p>
   );
 }
 export function PrecisionGame(props: MiniGameProps) {
   const { round, score, finish } = useRound(props);
+  return <Signal key={round} {...props} score={score} finish={finish} />;
+}
+function Signal(
+  props: MiniGameProps & {
+    score: number | null;
+    finish: (accuracy: number) => void;
+  },
+) {
+  const { score, finish } = props;
+  const target = useChallenge(() => signal(props.difficulty));
   const pin = useRef<HTMLSpanElement>(null);
-  const width = 34 - props.difficulty * 4;
+  if (!target) return null;
+  const { center, width, ms } = target;
   function hit() {
     if (props.disabled || score !== null || !pin.current) return;
     const track = pin.current.parentElement!.getBoundingClientRect();
@@ -59,20 +71,27 @@ export function PrecisionGame(props: MiniGameProps) {
     finish(
       Math.max(
         0,
-        1 - (Math.abs((x - track.left) / track.width - 0.5) * 100) / width,
+        1 -
+          (Math.abs((x - track.left) / track.width - center / 100) * 100) /
+            width,
       ),
     );
   }
   return (
     <div className="activity">
-      <p>Connect the call when the signal reaches the center.</p>
+      <p>Connect the call when the signal crosses the green zone.</p>
       <div className="track">
-        <i style={{ width: width + "%" }} />
+        <i
+          style={{
+            display: "block",
+            marginLeft: center - width / 2 + "%",
+            width: width + "%",
+          }}
+        />
         <span
-          key={round}
           ref={pin}
           style={{
-            animationDuration: 1600 - props.difficulty * 155 + "ms",
+            animationDuration: ms + "ms",
             animationPlayState: score === null ? "running" : "paused",
           }}
         />
@@ -88,93 +107,67 @@ export function PrecisionGame(props: MiniGameProps) {
     </div>
   );
 }
-const prompts = {
-  essay: [
-    "First plan then write",
-    "Read the prompt carefully",
-    "Support claims with evidence",
-  ],
-  message: [
-    "Thanks for your advice",
-    "Can we meet tomorrow",
-    "I sent the draft",
-  ],
-  shopping: [
-    "Milk Bread Apples Rice Tea",
-    "Beans Pasta Salt Eggs Oil",
-    "Limes Carrots Pears Oats Nuts",
-  ],
-  numbers: ["2 8 13 24 35 47 58", "3 9 14 27 33 63 71", "5 7 12 19 29 42 78"],
-};
-type Kind = keyof typeof prompts;
-function puzzle(kind: Kind, level: number, round: number) {
-  const items = prompts[kind][round % 3].split(" ").slice(0, level + 3);
-  const choices = [...items];
-  for (let i = choices.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [choices[i], choices[j]] = [choices[j], choices[i]];
-  }
-  if (choices.join() === items.join()) choices.push(choices.shift()!);
-  const match = kind === "shopping" || kind === "numbers";
-  return {
-    choices,
-    answer: match ? [items[Math.floor(Math.random() * items.length)]] : items,
-    match,
-  };
-}
 export function OrderingGame(props: MiniGameProps & { kind: Kind }) {
   const { round, score, finish } = useRound(props);
-  return (
-    <Puzzle
-      key={round}
-      {...props}
-      round={round}
-      score={score}
-      finish={finish}
-    />
-  );
+  return <Puzzle key={round} {...props} score={score} finish={finish} />;
 }
 function Puzzle({
   kind,
   difficulty,
   disabled,
-  round,
   score,
   finish,
 }: {
   kind: Kind;
   difficulty: number;
   disabled: boolean;
-  round: number;
   score: number | null;
   finish: (a: number) => void;
 }) {
-  const [{ choices, answer, match }] = useState(() =>
-    puzzle(kind, difficulty, round),
-  );
-  const [picked, set] = useState<string[]>([]);
-  function pick(item: string) {
-    const next = [...picked, item];
-    set(next);
-    if (next.length === answer.length)
-      finish(
-        next.filter((word, i) => word === answer[i]).length / answer.length,
-      );
-  }
+  const challenge = useChallenge(() => puzzle(kind, difficulty));
+  const [picked, set] = useState<number[]>([]);
+  if (!challenge) return null;
+  const { choices, answer, match } = challenge;
+  const words = picked.map((index) => choices[index].word);
+  const locked = disabled || score !== null;
   return (
     <div className="activity">
       <p>{match ? "Find the target" : "Rebuild the sentence"}</p>
-      <h3>{match ? answer[0] : picked.join(" ") || "＿ ＿ ＿ ＿"}</h3>
-      {choices.map((word) => (
+      <h3>{match ? answer[0] : words.join(" ") || "＿ ＿ ＿ ＿"}</h3>
+      {choices.map(({ word, id }, i) => (
         <button
-          key={word}
-          disabled={disabled || score !== null || picked.includes(word)}
-          onClick={() => pick(word)}
+          key={id}
+          disabled={locked || picked.includes(i)}
+          onClick={() =>
+            match ? finish(Number(word === answer[0])) : set([...picked, i])
+          }
         >
           {kind === "shopping" && <Grocery item={word} />}
           {word}
         </button>
       ))}
+      {!match && (
+        <div>
+          <button
+            disabled={locked || !picked.length}
+            onClick={() => set(picked.slice(0, -1))}
+          >
+            ↶ Undo
+          </button>
+          <button
+            className="primary"
+            disabled={locked || picked.length !== answer.length}
+            onClick={() =>
+              finish(
+                words.filter((word, i) => word === answer[i]).length /
+                  answer.length,
+              )
+            }
+          >
+            Submit
+          </button>
+        </div>
+      )}
       <Feedback score={score} />
       {score !== null && score < 1 && !match && (
         <small>{answer.join(" ")}</small>

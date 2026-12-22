@@ -26,7 +26,7 @@ export function distribution(s: GameStats, elapsed: number) {
   ];
   const idle = elapsed - parts.reduce((sum, [, n]) => sum + n, 0);
   if (idle < 0) return [];
-  if (idle) parts.push(["Idle", idle, "var(--text-secondary)"]);
+  parts.push(["Idle", idle, "var(--text-secondary)"]);
   return parts.map(([label, ms, color]) => ({
     label,
     ms,

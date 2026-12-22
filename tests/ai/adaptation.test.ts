@@ -1,3 +1,4 @@
+import { difficultyFor } from "../../src/engine/difficulty";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { startEventManager } from "../../src/ai/eventManager";
 import type { EventCategory } from "../../src/shared/types";
@@ -25,10 +26,10 @@ async function simulate(name: string, favourite: EventCategory) {
       e.category === favourite ? "open" : "dismiss",
     );
     const stop = startEventManager(h.getState, h.dispatch, seeded(seed));
-    for (let t = 250; t <= 180_000; t += 250) {
+    for (let t = 250; t <= 240_000; t += 250) {
       h.set({
         elapsedMs: t,
-        difficulty: Math.min(5, 1 + Math.floor(t / 36_000)),
+        difficulty: difficultyFor(t),
       });
       vi.advanceTimersByTime(250);
     }
@@ -48,7 +49,7 @@ async function simulate(name: string, favourite: EventCategory) {
   return share;
 }
 
-it("targets different players differently within one 180-second run", async () => {
+it("targets different players differently within one 240-second run", async () => {
   const a = await simulate("A opens career", "career");
   const b = await simulate("B opens entertainment", "entertainment");
   expect(a("career")).toBeGreaterThan(0.5);

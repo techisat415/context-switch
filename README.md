@@ -1,6 +1,6 @@
 # Context Switch
 
-A three-person LARPATHON project for BrainOS, a browser game about completing tasks under competing demands in 180 seconds.
+A three-person LARPATHON project for BrainOS, a browser game about completing tasks under competing demands in 240 seconds.
 
 Use Node 26 and npm 11 (tested versions). Run `npm ci`, then `npm run dev`. Start a game and open an app to play. Finish at least four of six tasks and avoid full RAM or depleted energy. Restart draws a fresh lineup.
 

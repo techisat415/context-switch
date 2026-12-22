@@ -1,4 +1,9 @@
 const goods: Record<string, [string, string]> = {
+  Grapes: ["#ad83e3", "M3 3h10v6h-2v3H9v3H6v-3H4V9H3z"],
+  Cheese: ["#ffcd61", "M1 9l10-6 4 4v7H1z"],
+  Juice: ["#ff9354", "M5 1h6v4l2 2v8H3V7l2-2z"],
+  Fish: ["#75ccd8", "M1 4l4 3 4-3h4v2h2v5h-2v2H9l-4-3-4 3z"],
+  Jam: ["#ef668a", "M3 2h10v3H3zM3 6h10v9H3z"],
   Milk: ["#9adaff", "M5 1h6v2h1v2h1v10H3V5h1V3h1z"],
   Bread: ["#edaf62", "M3 3h10v2h2v5h-2v4H3v-4H1V5h2z"],
   Apples: ["#ff737d", "M3 5h4v1h2V5h4v2h1v5h-2v3H4v-2H2V7h1z"],
@@ -31,3 +36,4 @@ export function Grocery({ item }: { item: string }) {
     </svg>
   );
 }
+export const groceries = Object.keys(goods);

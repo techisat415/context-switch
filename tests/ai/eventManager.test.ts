@@ -74,7 +74,7 @@ describe("scheduling", () => {
   it("dispatches only RECEIVE_EVENT with unique IDs across a full run", async () => {
     const h = createHarness();
     start(h);
-    await play(h, 180_000);
+    await play(h, 240_000);
     expect(h.received.length).toBeGreaterThanOrEqual(14);
     expect(h.actions.every((a) => a.type === "RECEIVE_EVENT")).toBe(true);
     const ids = h.received.map((r) => r.event.id);
@@ -100,7 +100,7 @@ describe("scheduling", () => {
   it("only schedules important events through policy", async () => {
     const h = createHarness();
     start(h);
-    await play(h, 180_000);
+    await play(h, 240_000);
     const important = h.received.map((r) => r.event.isImportant);
     expect(important.slice(0, 4)).toEqual([false, false, false, true]);
     expect(
@@ -124,7 +124,7 @@ describe("requests", () => {
       active--;
       return answer(init);
     });
-    await play(h, 180_000);
+    await play(h, 240_000);
     expect(startedAt.length).toBeGreaterThan(2);
     const gaps = startedAt.slice(1).map((t, i) => t - startedAt[i]);
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(REFILL_INTERVAL_MS);
@@ -148,7 +148,7 @@ describe("requests", () => {
     fetchMock.mockImplementation(async () => new Response("", { status: 503 }));
     const h = createHarness();
     start(h);
-    await play(h, 180_000);
+    await play(h, 240_000);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(h.received.length).toBeGreaterThanOrEqual(14);
   });

@@ -10,7 +10,7 @@ it("starts without mutating initial state", () => {
   );
   expect(GameStateSchema.parse(next).phase).toBe("running");
   expect(state.phase).toBe("idle");
-  expect(next.durationMs).toBe(180000);
+  expect(next.durationMs).toBe(240000);
 });
 it("rejects accuracy above one", () =>
   expect(

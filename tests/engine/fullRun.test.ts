@@ -139,7 +139,7 @@ describe("full game run", () => {
   it("loses when the player stays idle", () => {
     const actions: GameAction[] = [
       { type: "START_GAME" },
-      { type: "TICK", deltaMs: 180_000 },
+      { type: "TICK", deltaMs: 240_000 },
     ];
 
     const finalState = runActions(actions, createInitialState());

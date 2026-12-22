@@ -1,3 +1,4 @@
+import { GAME_DURATION_MS } from "../shared/constants";
 import { useState } from "react";
 import { send } from "../components/session";
 import { Sound, tone, unlock } from "../components/audio";
@@ -35,7 +36,7 @@ export function StartScreen() {
       </div>
       <footer>
         <span className="boot">▰▰▰　RAM ONLINE · SYSTEM READY</span>
-        180 SEC · COMPLETE 4 OF 6
+        {GAME_DURATION_MS / 1000} SEC · COMPLETE 4 OF 6
       </footer>
       {help && (
         <div className="shade">

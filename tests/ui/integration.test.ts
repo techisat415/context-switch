@@ -123,8 +123,8 @@ it("stops frames and drops stale event-manager callbacks across pause and replay
   expect(game().stats.openedEvents.social).toBe(1);
   expect(game().distractionRemainingMs).toBeGreaterThan(0);
   send({ type: "PAUSE_GAME" });
-  receive({...event,event:{...fallbackEvent,id:"paused"}});
- expect(game().notifications).toHaveLength(0);
+  receive({ ...event, event: { ...fallbackEvent, id: "paused" } });
+  expect(game().notifications).toHaveLength(0);
   expect(cancel).toHaveBeenCalledWith(42);
   expect(manager.mock.results[0].value).not.toHaveBeenCalled();
   tick(1000);
@@ -135,11 +135,12 @@ it("stops frames and drops stale event-manager callbacks across pause and replay
   stop();
   expect(manager.mock.results[0].value).toHaveBeenCalledOnce();
   start();
-  const restartStop=startRuntime()
-  expect(manager).toHaveBeenCalledTimes(2)
+  const restartStop = startRuntime();
+  expect(manager).toHaveBeenCalledTimes(2);
   receive(event);
   expect(game().notifications).toHaveLength(0);
-  expect(cancel).toHaveBeenCalledTimes(2);restartStop();
+  expect(cancel).toHaveBeenCalledTimes(2);
+  restartStop();
 });
 it("loses on overload and leaves all six processes in the final state", () => {
   for (const id of ids()) select(id);
@@ -189,4 +190,19 @@ it("allows a four-task win in every lineup with perfect rounds and breaks", () =
   }
   simulate([]);
   expect(count).toBe(1152);
+});
+
+it("charges repeated switches even when revisiting loaded tasks", () => {
+  const [a, b] = ids();
+  select(a);
+  for (let n = 0; n < 8; n++) {
+    const target = n % 2 ? a : b;
+    select(target);
+    tick(1000);
+    work(target);
+  }
+  expect(game().stats.contextSwitches).toBe(8);
+  expect(game().stats.switchingTimeMs).toBe(8000);
+  expect(game().resources.focus).toBeLessThan(70);
+  expect(game().tasks.every((t) => !t.progress)).toBe(true);
 });

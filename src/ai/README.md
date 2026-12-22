@@ -46,9 +46,9 @@ Files under `api/`, and the modules they import, use `.js` in runtime import pat
 
 ## Evidence
 
-`npx vitest run tests/ai/adaptation.test.ts --silent=false` simulates two players over the same 40 seeds, without a language model. Share of the antagonist's picks per 180-second run:
+`npx vitest run tests/ai/adaptation.test.ts --silent=false` simulates two players over the same 40 seeds, without a language model. Share of the antagonist's picks per 240-second run:
 
 | Player                     | social | entertainment | career  | academic |
 | -------------------------- | ------ | ------------- | ------- | -------- |
-| A opens only career        | 10%    | 11%           | **69%** | 10%      |
-| B opens only entertainment | 10%    | **69%**       | 11%     | 10%      |
+| A opens only career        | 9%     | 9%            | **72%** | 10%      |
+| B opens only entertainment | 9%     | **72%**       | 9%      | 10%      |

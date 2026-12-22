@@ -1,3 +1,4 @@
+import { selectLineup } from "../engine/taskPool";
 import { create } from "zustand";
 import type { GameAction } from "../shared/actions";
 import type { GameState } from "../shared/types";
@@ -8,8 +9,18 @@ export interface GameStore {
   game: GameState;
   dispatch: (action: GameAction) => void;
 }
-export const useGameStore = create<GameStore>((set) => ({
-  game: createInitialState(),
-  dispatch: (action) =>
-    set(({ game }) => ({ game: gameReducer(game, action) })),
-}));
+export const useGameStore = create<GameStore>((set) => {
+  let previous: string[] = [];
+  return {
+    game: createInitialState(),
+    dispatch: (action) =>
+      set(({ game }) => {
+        if (action.type === "START_GAME" && game.phase === "idle") {
+          const tasks = selectLineup(previous);
+          previous = tasks.map((t) => t.id);
+          return { game: gameReducer({ ...game, tasks }, action) };
+        }
+        return { game: gameReducer(game, action) };
+      }),
+  };
+});

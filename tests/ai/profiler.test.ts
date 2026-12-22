@@ -75,7 +75,7 @@ describe("telemetry", () => {
       ramUsed: 100,
       focus: 0,
       difficulty: 1,
-      remainingTimeMs: 179_000,
+      remainingTimeMs: state.durationMs - 1000,
     });
   });
 });

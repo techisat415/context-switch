@@ -7,6 +7,7 @@ import { difficultyFor } from "./difficulty";
 import { clamp, ramUsedFor } from "./resources";
 import { clearMemory, closeTask, selectTask, suspendTask } from "./scheduler";
 import { applyWorkResult, evaluateTerminal } from "./scoring";
+import { receiveEvent, respondEvent, takeBreak, toggleDnd } from "./events";
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   if (action.type === "RESET_GAME") {
@@ -53,10 +54,19 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
   switch (action.type) {
     case "RECEIVE_EVENT":
-      nextState = {
-        ...state,
-        notifications: [...state.notifications, action.event],
-      };
+      nextState = receiveEvent(state, action.event);
+      break;
+
+    case "RESPOND_EVENT":
+      nextState = respondEvent(state, action.eventId, action.response);
+      break;
+
+    case "TOGGLE_DND":
+      nextState = toggleDnd(state);
+      break;
+
+    case "TAKE_BREAK":
+      nextState = takeBreak(state);
       break;
 
     case "SELECT_TASK":

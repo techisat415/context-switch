@@ -1,14 +1,16 @@
+import { Room } from "./components/Room";
 import { useEffect } from "react";
 import { startGameLoop } from "./engine/gameLoop";
 import { startEventManager } from "./ai/eventManager";
 import { store, send, useGame, preview } from "./components/session";
-import { tone } from "./components/audio";
+import { tone, useRain } from "./components/audio";
 import { StartScreen } from "./screens/StartScreen";
 import { GameScreen } from "./screens/GameScreen";
 import { ResultsScreen } from "./screens/ResultsScreen";
 
 export default function App() {
   const phase = useGame((g) => g.phase);
+  useRain(phase === "running");
   const active = phase === "running" || phase === "paused";
   useEffect(() => {
     if (!active) return;
@@ -63,6 +65,7 @@ export default function App() {
   }, [active]);
   return (
     <main>
+      <Room />
       {phase === "idle" ? (
         <StartScreen />
       ) : active ? (

@@ -8,7 +8,7 @@ export function Panel({
 }: {
   title: string;
   controls?: ReactNode;
-  icon?: string;
+  icon?: ReactNode;
   children: ReactNode;
 }) {
   const controls = useDragControls();

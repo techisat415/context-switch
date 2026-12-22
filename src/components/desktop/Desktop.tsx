@@ -3,35 +3,76 @@ import type { GameEvent, Task } from "../../shared/types";
 import { useGame, send, preview, store } from "../session";
 import { loaded, projection, pressure } from "../metrics";
 import { Sound, tone } from "../audio";
+import { app, Sprite, Glyph } from "../Icons";
 import { sampleResults } from "../preview";
-import { TaskManager, TaskWindow, icons } from "../windows/Tasks";
+import { TaskManager, TaskWindow } from "../windows/Tasks";
 import { NotificationCenter } from "../notifications/NotificationCenter";
 import { ResourceHUD } from "../hud/ResourceHUD";
 import { Memory } from "../hud/Memory";
-import { Monitor } from "../../screens/StartScreen";
+import { Mascot } from "../Mascot";
 
 export function Taskbar({
   show,
+  select,
   manage,
 }: {
+  select: (t: Task) => void;
   show: (e: GameEvent) => void;
   manage: () => void;
 }) {
+  const tasks = useGame((g) => g.tasks);
   const dnd = useGame((g) => g.dndEnabled);
   return (
     <footer>
-      <button onClick={() => send({ type: "PAUSE_GAME" })}>Ⅱ Pause</button>
-      <button onClick={manage}>▤ Tasks</button>
-      <button aria-pressed={dnd} onClick={() => send({ type: "TOGGLE_DND" })}>
-        {dnd ? "DND · Filtering" : "DND off"}
+      <button className="launcher" title="Toggle task manager" onClick={manage}>
+        <Glyph name="tasks" /> Tasks
       </button>
-      <button onClick={() => send({ type: "TAKE_BREAK" })}>Take break</button>
-      <button onClick={() => send({ type: "CLEAR_MEMORY" })}>
-        Clear memory
+      <div className="processes">
+        {tasks.filter(loaded).map((t) => (
+          <button
+            key={t.id}
+            title={t.title}
+            className={t.status}
+            onClick={() => select(t)}
+          >
+            <Sprite name={app(t)} />
+            {t.status === "suspended" && "Ⅱ "}
+            {app(t)}
+          </button>
+        ))}
+      </div>
+
+      <button
+        title={dnd ? "DND on · Filtering alerts" : "Do not disturb"}
+        aria-label="Do not disturb"
+        aria-pressed={dnd}
+        onClick={() => send({ type: "TOGGLE_DND" })}
+      >
+        <Glyph name="moon" />
+      </button>
+      <button
+        title="Take break"
+        aria-label="Take break"
+        onClick={() => send({ type: "TAKE_BREAK" })}
+      >
+        <Glyph name="cup" />
+      </button>
+      <button
+        title="Clear memory"
+        aria-label="Clear memory"
+        onClick={() => send({ type: "CLEAR_MEMORY" })}
+      >
+        <Glyph name="broom" />
       </button>
       <NotificationCenter show={show} />
       <Sound />
-      {preview && <button onClick={sampleResults}>Sample results</button>}
+      <button
+        title="Pause"
+        aria-label="Pause"
+        onClick={() => send({ type: "PAUSE_GAME" })}
+      >
+        <Glyph name="pause" />
+      </button>
     </footer>
   );
 }
@@ -52,7 +93,8 @@ export function Desktop() {
     const stop = store.subscribe(({ game: g }, { game: p }) => {
       const text =
         g.stats.completedTasks > p.stats.completedTasks
-          ? "✓ Task complete"
+          ? "✓ Task complete" +
+            (g.score > p.score ? " · +" + (g.score - p.score) + " XP" : "")
           : g.resources.ramUsed < p.resources.ramUsed
             ? "✓ Memory released"
             : g.resources.energy > p.resources.energy
@@ -81,6 +123,9 @@ export function Desktop() {
     document.querySelector(".work")?.scrollIntoView({ block: "nearest" });
   }
   const band = pressure(ram);
+  const showMascot = useGame(
+    (g) => !!g.activeTaskId && !g.switchCooldownMs && !g.breakRemainingMs,
+  );
   return (
     <>
       <section
@@ -102,21 +147,28 @@ export function Desktop() {
           }}
         />
         <div className="status" role="status">
-          <Monitor />
+          {showMascot && <Mascot />}
           {feedback && <strong>{feedback}　</strong>}
           {low && "Low energy · Take a break　"}
-          {band === "critical"
-            ? "⚠ Critical RAM · Clear memory"
-            : band === "warning"
-              ? "⚠ Memory pressure · Close suspended tasks"
-              : preview
-                ? "UI preview · Sample progress"
-                : "Finish tasks before their deadlines"}
+          {band === "critical" ? (
+            "⚠ Critical RAM · Clear memory"
+          ) : band === "warning" ? (
+            "⚠ Memory pressure · Close suspended tasks"
+          ) : preview ? (
+            <button
+              className="sample"
+              title="View sample results"
+              onClick={sampleResults}
+            >
+              Preview · Sample results
+            </button>
+          ) : (
+            "Finish tasks before their deadlines"
+          )}
           　{done}/{tasks.length} complete
         </div>
         <div className={"workspace " + (manager ? "" : "solo")}>
-          <nav>
-            <Monitor />
+          <nav aria-label="Applications">
             {tasks
               .filter((t) => t.status !== "completed" && t.status !== "failed")
               .map((t) => (
@@ -131,8 +183,8 @@ export function Desktop() {
                   className={t.status}
                   onClick={() => select(t)}
                 >
-                  <b>{icons[t.category]}</b>
-                  {t.title}
+                  <Sprite name={app(t)} />
+                  {app(t)}
                 </button>
               ))}
           </nav>
@@ -141,14 +193,8 @@ export function Desktop() {
             <TaskManager select={select} hide={() => toggle(false)} />
           )}
         </div>
-        <div className="processes">
-          {tasks.filter(loaded).map((t) => (
-            <button key={t.id} className={t.status} onClick={() => select(t)}>
-              {t.status === "active" ? "●" : "Ⅱ"} {t.title}
-            </button>
-          ))}
-        </div>
         <Taskbar
+          select={select}
           show={show}
           manage={() => {
             toggle(!manager);

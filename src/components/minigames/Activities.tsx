@@ -1,3 +1,5 @@
+import { Grocery } from "./Grocery";
+import { app, Sprite } from "../Icons";
 import { useEffect, useRef, useState } from "react";
 import type { MiniGameProps, Task } from "../../shared/types";
 import { MemoryGame } from "./MemoryGame";
@@ -168,6 +170,7 @@ function Puzzle({
           disabled={disabled || score !== null || picked.includes(word)}
           onClick={() => pick(word)}
         >
+          {kind === "shopping" && <Grocery item={word} />}
           {word}
         </button>
       ))}
@@ -180,6 +183,7 @@ function Puzzle({
 }
 
 export function Activity({ task, level }: { task: Task; level: number }) {
+  const [burst, pulse] = useState(0);
   const title = task.title.toLowerCase();
   const kind: Kind | null = /grocer|shop/.test(title)
     ? "shopping"
@@ -196,14 +200,17 @@ export function Activity({ task, level }: { task: Task; level: number }) {
     difficulty: level,
     disabled: false,
     onResult: ({ accuracy }) => {
-      if (canWork(store.getState().game, task.id))
+      if (canWork(store.getState().game, task.id)) {
+        pulse((v) => v + 1);
         send({ type: "WORK_RESULT", taskId: task.id, accuracy });
+      }
     },
   };
   return (
     <>
+      {burst > 0 && <span className="burst" aria-hidden="true" key={burst} />}
       <small>
-        {task.category} /{" "}
+        <Sprite name={app(task)} /> {app(task)} /{" "}
         {kind
           ? kind === "numbers" || kind === "shopping"
             ? "Target match"

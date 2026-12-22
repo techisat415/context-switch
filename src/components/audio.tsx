@@ -1,7 +1,23 @@
+import rainfall from "../assets/rain.wav";
+import { Glyph } from "./Icons";
 import { Howl } from "howler";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 let enabled = true,
   unlocked = false;
+let rain: Howl | undefined;
+export function useRain(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    if (unlocked && enabled) playRain();
+    return () => {
+      rain?.stop();
+    };
+  }, [active]);
+}
+function playRain() {
+  rain ??= new Howl({ src: [rainfall], volume: 0.11, loop: true });
+  if (!rain.playing()) rain.play();
+}
 const sounds = new Map<number, Howl>();
 export function unlock() {
   unlocked = true;
@@ -44,15 +60,22 @@ export function Sound() {
   const [on, set] = useState(enabled);
   return (
     <button
+      className="speaker"
+      title={on ? "Mute sound" : "Enable sound"}
+      aria-label="Sound"
       aria-pressed={on}
       onClick={() => {
         unlock();
         enabled = !enabled;
         set(enabled);
+        if (!enabled) {
+          rain?.stop();
+          sounds.forEach((sound) => sound.stop());
+        } else if (document.querySelector(".desktop")) playRain();
         tone(660);
       }}
     >
-      Sound {on ? "on" : "off"}
+      <Glyph name={on ? "sound" : "mute"} />
     </button>
   );
 }

@@ -5,9 +5,9 @@ import { SWITCH_COOLDOWN_MS } from "../../shared/constants";
 import { projection, canWork } from "../metrics";
 import type { GameEvent, Task } from "../../shared/types";
 import { AppMessage } from "../notifications/NotificationCenter";
-export const icons = { academic: "✎", career: "▣", personal: "⌂", social: "☏" };
+import { app, Sprite, Glyph } from "../Icons";
 
-import { Monitor } from "../../screens/StartScreen";
+import { Mascot } from "../Mascot";
 export function TaskManager({
   select,
   hide,
@@ -21,6 +21,7 @@ export function TaskManager({
   return (
     <Panel
       title="Task Manager"
+      icon={<Glyph name="tasks" />}
       controls={
         <button aria-label="Hide task manager" onClick={hide}>
           −
@@ -44,19 +45,22 @@ export function TaskManager({
                   }
                   onClick={() => select(t)}
                 >
+                  <Sprite name={app(t)} />
                   <strong>
                     {t.status === "completed"
                       ? "✓"
                       : t.status === "failed"
                         ? "×"
-                        : icons[t.category]}{" "}
+                        : ""}{" "}
                     {t.title}
                   </strong>
                   <span
                     className={
-                      t.deadlineMs - elapsed < 15000 &&
+                      t.deadlineMs - elapsed < 30000 &&
                       !["completed", "failed"].includes(t.status)
-                        ? "bad"
+                        ? t.deadlineMs - elapsed < 15000
+                          ? "bad"
+                          : "warn"
                         : ""
                     }
                   >
@@ -66,7 +70,7 @@ export function TaskManager({
                         time(t.deadlineMs - elapsed)}
                   </span>
                   <small>
-                    {t.status} · {t.ramCost} RAM · +{t.reward}
+                    {t.status} · {t.ramCost} RAM · +{t.reward} XP
                   </small>
                   <small>{Math.round(t.progress)}%</small>
                   {extra > 0 && (
@@ -122,7 +126,7 @@ export function TaskWindow({ opened }: { opened?: GameEvent }) {
   return (
     <Panel
       title={task?.title ?? "Workspace"}
-      icon={task ? icons[task.category] : "▦"}
+      icon={<Sprite name={task ? app(task) : "BrainOS"} />}
       controls={
         task && (
           <>
@@ -142,10 +146,14 @@ export function TaskWindow({ opened }: { opened?: GameEvent }) {
         )
       }
     >
-      <div key={task?.id} className={"work " + task?.category}>
+      <div
+        data-app={task ? app(task) : undefined}
+        key={task?.id}
+        className={"work " + (task ? task.category : "welcome")}
+      >
         {cooldown > 0 && (
           <div className={frequent ? "loader intense" : "loader"}>
-            <Monitor />
+            <Mascot />
             <h3>Restoring context…</h3>
             <progress value={percent} max={100} />
             <p>Loading task memory · {percent}%</p>
@@ -160,9 +168,9 @@ export function TaskWindow({ opened }: { opened?: GameEvent }) {
             {time(distraction)}
           </div>
         )}
-        {rest > 0 && (
+        {rest > 0 && !cooldown && (
           <>
-            <Monitor />
+            <Mascot />
             <h3>Taking a break · {time(rest)}</h3>
           </>
         )}
@@ -177,13 +185,9 @@ export function TaskWindow({ opened }: { opened?: GameEvent }) {
         )}
         {!task && !cooldown && !rest && !distraction && (
           <>
-            <Monitor />
-            <h3>Select a task</h3>
-            <p>
-              Open a desktop app or pick a task.
-              <br />
-              Finish rounds before the deadlines.
-            </p>
+            <Mascot />
+            <h3>Ready to work?</h3>
+            <p>Open an app or select a task in Task Manager.</p>
           </>
         )}
       </div>

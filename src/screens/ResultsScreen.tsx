@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { generateDebrief } from "../ai/aiClient";
 import type { Debrief } from "../shared/types";
 import { useGame, time, send, preview } from "../components/session";
-import { Monitor } from "./StartScreen";
+import { Mascot } from "../components/Mascot";
 import { distribution } from "../components/metrics";
 import { DebriefSchema } from "../shared/schemas";
 import { Sound } from "../components/audio";
@@ -50,17 +50,24 @@ export function ResultsScreen() {
   const total = (counts: Record<string, number>) =>
     Object.values(counts).reduce((a, b) => a + b, 0);
   return (
-    <section className="results dialog">
-      <Monitor />
+    <section className={"results dialog " + (won ? "victory" : "crash")}>
+      <Mascot />
       <small>{preview ? "Sample results" : "BrainOS / Session report"}</small>
-      <h3>
-        {won ? "Session cleared" : "Session failed"} · {score} pts
-      </h3>
-      <p>
-        {stats.completedTasks} completed · {stats.failedTasks} failed ·{" "}
-        {stats.contextSwitches} switches · {Math.round(stats.peakRamUsage)}%
-        peak RAM
-      </p>
+      <h3>{won ? "Session cleared" : "Session failed"}</h3>
+      <div className="report-grid">
+        {[
+          [score, "Final score"],
+          [stats.completedTasks, "Completed"],
+          [stats.failedTasks, "Failed"],
+          [stats.contextSwitches, "Switches"],
+          [Math.round(stats.peakRamUsage) + "%", "Peak RAM"],
+        ].map(([n, label]) => (
+          <div key={label}>
+            <strong>{n}</strong>
+            {label}
+          </div>
+        ))}
+      </div>
       {parts.length ? (
         <>
           <div className="segments">

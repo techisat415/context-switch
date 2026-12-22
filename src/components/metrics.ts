@@ -19,14 +19,14 @@ export function canWork(g: GameState, id: string) {
 }
 export function distribution(s: GameStats, elapsed: number) {
   const parts: [string, number, string][] = [
-    ["Focused", s.focusedTimeMs, "#64ffcf"],
-    ["Distracted", s.distractedTimeMs, "#ff8496"],
-    ["Restoring", s.switchingTimeMs, "#ffcd76"],
-    ["Break", s.breakTimeMs, "#afa3ff"],
+    ["Focused", s.focusedTimeMs, "var(--sage)"],
+    ["Distracted", s.distractedTimeMs, "var(--warning)"],
+    ["Restoring", s.switchingTimeMs, "var(--blue)"],
+    ["Break", s.breakTimeMs, "var(--lav-text)"],
   ];
   const idle = elapsed - parts.reduce((sum, [, n]) => sum + n, 0);
   if (idle < 0) return [];
-  if (idle) parts.push(["Idle", idle, "#b9c9ea"]);
+  if (idle) parts.push(["Idle", idle, "var(--text-secondary)"]);
   return parts.map(([label, ms, color]) => ({
     label,
     ms,

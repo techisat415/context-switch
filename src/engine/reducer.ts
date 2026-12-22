@@ -1,56 +1,88 @@
-import { MAX_RESOURCE } from "../shared/constants";
 import type { GameAction } from "../shared/actions";
+import { MAX_RESOURCE } from "../shared/constants";
 import type { GameState } from "../shared/types";
+import { BALANCE } from "./balance";
 import { createInitialState } from "./initialState";
 import { difficultyFor } from "./difficulty";
 import { clamp, ramUsedFor } from "./resources";
-import { BALANCE } from "./balance";
 import { clearMemory, closeTask, selectTask, suspendTask } from "./scheduler";
+import { applyWorkResult, evaluateTerminal } from "./scoring";
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
-  switch (action.type) {
-    case "RESET_GAME":
-      return createInitialState();
+  if (action.type === "RESET_GAME") {
+    return createInitialState();
+  }
 
-    case "START_GAME":
-      return state.phase === "idle" ? { ...state, phase: "running" } : state;
+  // A terminal game accepts no actions except RESET_GAME.
+  if (state.phase === "won" || state.phase === "lost") {
+    return state;
+  }
 
-    case "PAUSE_GAME":
-      return state.phase === "running" ? { ...state, phase: "paused" } : state;
+  if (action.type === "START_GAME") {
+    const nextState =
+      state.phase === "idle" ? { ...state, phase: "running" as const } : state;
 
-    case "RESUME_GAME":
-      return state.phase === "paused" ? { ...state, phase: "running" } : state;
+    return state.phase === "running" ? evaluateTerminal(nextState) : nextState;
+  }
 
-    default:
-      break;
+  if (action.type === "RESUME_GAME") {
+    const nextState =
+      state.phase === "paused"
+        ? { ...state, phase: "running" as const }
+        : state;
+
+    return state.phase === "running" ? evaluateTerminal(nextState) : nextState;
+  }
+
+  if (action.type === "PAUSE_GAME") {
+    if (state.phase !== "running") {
+      return state;
+    }
+
+    return evaluateTerminal({
+      ...state,
+      phase: "paused",
+    });
   }
 
   if (state.phase !== "running") {
     return state;
   }
 
+  let nextState: GameState;
+
   switch (action.type) {
     case "RECEIVE_EVENT":
-      return {
+      nextState = {
         ...state,
         notifications: [...state.notifications, action.event],
       };
+      break;
 
     case "SELECT_TASK":
-      return selectTask(state, action.taskId);
+      nextState = selectTask(state, action.taskId);
+      break;
 
     case "SUSPEND_TASK":
-      return suspendTask(state, action.taskId);
+      nextState = suspendTask(state, action.taskId);
+      break;
 
     case "CLOSE_TASK":
-      return closeTask(state, action.taskId);
+      nextState = closeTask(state, action.taskId);
+      break;
 
     case "CLEAR_MEMORY":
-      return clearMemory(state);
+      nextState = clearMemory(state);
+      break;
+
+    case "WORK_RESULT":
+      nextState = applyWorkResult(state, action.taskId, action.accuracy);
+      break;
 
     case "TICK": {
       if (!Number.isFinite(action.deltaMs)) {
-        return state;
+        nextState = state;
+        break;
       }
 
       const dt = Math.min(
@@ -59,7 +91,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       );
 
       if (dt <= 0) {
-        return state;
+        nextState = state;
+        break;
       }
 
       const elapsedMs = state.elapsedMs + dt;
@@ -98,6 +131,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           0,
           MAX_RESOURCE,
         );
+
         focus = clamp(
           focus + (BALANCE.breakFocusPerSec * dt) / 1000,
           0,
@@ -115,10 +149,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
 
       const breakRemainingMs = Math.max(0, state.breakRemainingMs - dt);
+
       const distractionRemainingMs = Math.max(
         0,
         state.distractionRemainingMs - dt,
       );
+
       const switchCooldownMs = Math.max(0, state.switchCooldownMs - dt);
 
       let score = state.score;
@@ -141,7 +177,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           activeTaskId = null;
         }
 
-        return { ...task, status: "failed" as const };
+        return {
+          ...task,
+          status: "failed" as const,
+        };
       });
 
       stats = {
@@ -151,7 +190,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       const ramUsed = ramUsedFor(tasks);
 
-      const nextState: GameState = {
+      nextState = {
         ...state,
         elapsedMs,
         resources: {
@@ -173,12 +212,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         },
       };
 
-      // TODO STEP 5: Evaluate terminal game conditions here.
-
-      return nextState;
+      break;
     }
 
     default:
-      return state;
+      nextState = state;
+      break;
   }
+
+  // Evaluate even if a running-phase action was otherwise a no-op.
+  return evaluateTerminal(nextState);
 }

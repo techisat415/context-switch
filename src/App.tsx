@@ -12,7 +12,7 @@ export default function App() {
   useRain(phase === "running");
   const active = phase === "running" || phase === "paused";
   useEffect(() => {
-    if (phase !== "running") return;
+    if (!active) return;
     const read = () => store.getState().game;
     const hide = () => {
       if (document.hidden && read().phase === "running")
@@ -54,7 +54,7 @@ export default function App() {
 
       document.removeEventListener("visibilitychange", hide);
     };
-  }, [phase]);
+  }, [active]);
   return (
     <main>
       <Room />

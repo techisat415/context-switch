@@ -1,3 +1,4 @@
+import {percent} from "../format";
 import { Grocery } from "./Grocery";
 import { app } from "../../engine/taskPool";
 import { Sprite } from "../Icons";
@@ -43,8 +44,7 @@ function Feedback({ score }: { score: number | null }) {
         ? "　"
         : (score >= 0.8 ? "✓ Nice work" : "Try again") +
           " · " +
-          Math.round(score * 100) +
-          "%"}
+          percent(score*100)}
     </p>
   );
 }

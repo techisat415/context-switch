@@ -123,21 +123,23 @@ it("stops frames and drops stale event-manager callbacks across pause and replay
   expect(game().stats.openedEvents.social).toBe(1);
   expect(game().distractionRemainingMs).toBeGreaterThan(0);
   send({ type: "PAUSE_GAME" });
-  stop();
+  receive({...event,event:{...fallbackEvent,id:"paused"}});
+ expect(game().notifications).toHaveLength(0);
   expect(cancel).toHaveBeenCalledWith(42);
-  expect(manager.mock.results[0].value).toHaveBeenCalledOnce();
+  expect(manager.mock.results[0].value).not.toHaveBeenCalled();
   tick(1000);
   expect(game().elapsedMs).toBe(0);
   send({ type: "RESUME_GAME" });
-  const resumeStop = startRuntime();
+  expect(manager).toHaveBeenCalledOnce();
   expect(frame).toHaveBeenCalledTimes(2);
+  stop();
+  expect(manager.mock.results[0].value).toHaveBeenCalledOnce();
+  start();
+  const restartStop=startRuntime()
+  expect(manager).toHaveBeenCalledTimes(2)
   receive(event);
   expect(game().notifications).toHaveLength(0);
-  resumeStop();
-  start();
-  manager.mock.calls[1][1](event);
-  expect(game().notifications).toHaveLength(0);
-  expect(cancel).toHaveBeenCalledTimes(2);
+  expect(cancel).toHaveBeenCalledTimes(2);restartStop();
 });
 it("loses on overload and leaves all six processes in the final state", () => {
   for (const id of ids()) select(id);

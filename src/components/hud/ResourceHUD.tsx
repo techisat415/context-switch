@@ -1,3 +1,4 @@
+import {formatScore,percent} from "../format";
 import { useEffect, useRef } from "react";
 import { store } from "../session";
 import { useGame, time } from "../session";
@@ -72,7 +73,7 @@ export function ResourceHUD({ inspect }: { inspect: () => void }) {
           >
             <Glyph name={key} />
             <span>{label}</span>
-            <strong>{Math.round(value)}%</strong>
+            <strong>{percent(value)}</strong>
             <i>
               <em style={{ width: value + "%" }} />
             </i>
@@ -81,7 +82,7 @@ export function ResourceHUD({ inspect }: { inspect: () => void }) {
       })}
       <div className="score">
         <Glyph name="star" />
-        {score}
+        {formatScore(score)}
       </div>
       <time className={seconds <= 30 ? "urgent" : ""}>
         <Glyph name="clock" />

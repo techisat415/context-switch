@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { generateDebrief } from "../ai/aiClient";
 import type { Debrief } from "../shared/types";
-import { useGame, time, send } from "../components/session";
+import { useGame, send } from "../components/session";
 import { Mascot } from "../components/Mascot";
 import { distribution } from "../components/metrics";
 import { DebriefSchema } from "../shared/schemas";
 import { Sound } from "../components/audio";
+import { elapsedTime, formatScore, percent } from "../components/format";
 export function ResultsScreen() {
   const stats = useGame((g) => g.stats),
     score = useGame((g) => g.score),
@@ -14,7 +15,7 @@ export function ResultsScreen() {
   useEffect(() => {
     let live = true;
     const fallback = {
-      summary: `You switched tasks ${stats.contextSwitches} times and spent ${time(stats.focusedTimeMs)} focused.`,
+      summary: `You switched tasks ${stats.contextSwitches} times and spent ${elapsedTime(stats.focusedTimeMs)} focused.`,
       observations: [],
       strategies: [
         stats.peakRamUsage > 70
@@ -62,11 +63,11 @@ export function ResultsScreen() {
       <h3>{won ? "Session cleared" : "Session failed"}</h3>
       <div className="report-grid">
         {[
-          [score, "Final score"],
+          [formatScore(score), "Final score"],
           [stats.completedTasks, "Completed"],
           [stats.failedTasks, "Failed"],
           [stats.contextSwitches, "Switches"],
-          [Math.round(stats.peakRamUsage) + "%", "Peak RAM"],
+          [percent(stats.peakRamUsage), "Peak RAM"],
         ].map(([n, label]) => (
           <div key={label}>
             <strong>{n}</strong>
@@ -89,13 +90,13 @@ export function ResultsScreen() {
               <small key={p.label} style={{ color: p.color }}>
                 {p.label}
                 <br />
-                {time(p.ms)} · {Math.round(p.percent)}%
+                {elapsedTime(p.ms)} · {percent(p.percent)}
               </small>
             ))}
           </div>
           <p>
-            {time(diverted)} spent on distractions and restoring context out of{" "}
-            {time(elapsed)} elapsed.
+            {elapsedTime(diverted)} spent on distractions and restoring context
+            out of {elapsedTime(elapsed)} elapsed.
           </p>
         </>
       ) : (

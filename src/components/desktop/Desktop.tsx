@@ -1,3 +1,4 @@
+import {formatScore,percent} from "../format";import {requiredTasks} from "../outcome";
 import { useState, useEffect } from "react";
 import type { GameEvent, Task } from "../../shared/types";
 import { useGame, send, store } from "../session";
@@ -94,7 +95,7 @@ export function Desktop() {
       const text =
         g.stats.completedTasks > p.stats.completedTasks
           ? "✓ Task complete" +
-            (g.score > p.score ? " · +" + (g.score - p.score) + " XP" : "")
+            (g.score > p.score ? " · +" + formatScore(g.score-p.score) + " XP" : "")
           : g.resources.ramUsed < p.resources.ramUsed
             ? "✓ Memory released"
             : g.resources.energy > p.resources.energy
@@ -156,7 +157,7 @@ export function Desktop() {
               ? "⚠ Memory pressure · Close suspended tasks"
               : "Finish tasks before their deadlines"}
           <span>
-            {done} completed · Goal 4 of {tasks.length}
+            {done} completed · Goal {requiredTasks(tasks.length)} of {tasks.length}
           </span>
         </div>
         <div className={"workspace " + (manager ? "" : "solo")}>
@@ -177,8 +178,7 @@ export function Desktop() {
                         (settled
                           ? ""
                           : " · Projected RAM " +
-                            projection(t, ram).total +
-                            "%")
+                            percent(projection(t,ram).total))
                       : name
                   }
                   className={t?.status}
@@ -217,8 +217,8 @@ export function Desktop() {
               >
                 <h3 className="bad">Critical RAM</h3>
                 <p>
-                  {target.title} · {ram}% + {target.ramCost} →{" "}
-                  {ram + target.ramCost}%
+                  {target.title} · {percent(ram)} + {target.ramCost} →{" "}
+                  {percent(ram+target.ramCost)}
                 </p>
                 <p>
                   {ram + target.ramCost >= 100

@@ -3,18 +3,29 @@ import { startEventManager } from "../ai/eventManager";
 import { store, send } from "./session";
 import type { GameAction } from "../shared/actions";
 
-// One effect owns the clock and manager. Late callbacks cannot reach a later run.
+// The director polls game time and ignores paused sessions. Only the frame
+// clock needs a fresh timestamp on resume.
 export function startRuntime() {
-  const read = () => store.getState().game;
-  let disposed = false;
-  const dispatch = (action: GameAction) => {
-    if (!disposed && read().phase === "running") send(action);
-  };
-  const stop = startGameLoop(dispatch);
-  const cancel = startEventManager(read, dispatch);
-  return () => {
-    disposed = true;
-    stop();
-    cancel();
-  };
+ const read=()=>store.getState().game
+ let disposed=false
+ let stopClock:(()=>void)|undefined
+ const dispatch=(action:GameAction)=>{
+ if(!disposed&&read().phase==='running')send(action)
+ }
+ function syncClock(){
+ if(read().phase==='running')stopClock??=startGameLoop(dispatch)
+ else {stopClock?.();stopClock=undefined}
+ }
+ const unsubscribe=store.subscribe(({game},{game:previous})=>{
+ if(game.phase!==previous.phase)syncClock()
+ })
+ syncClock()
+ const cancel=startEventManager(read,dispatch)
+ return ()=>{
+ if(disposed)return
+ disposed=true
+ unsubscribe()
+ stopClock?.()
+ cancel()
+ }
 }

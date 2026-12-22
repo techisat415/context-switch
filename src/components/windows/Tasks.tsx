@@ -1,3 +1,4 @@
+import {formatScore,percent as formatPercent} from "../format";
 import { useGame, send, time } from "../session";
 import { Panel } from "./Panel";
 import { Activity } from "../minigames/Activities";
@@ -71,12 +72,12 @@ export function TaskManager({
                         time(t.deadlineMs - elapsed)}
                   </span>
                   <small>
-                    {t.status} · {t.ramCost} RAM · +{t.reward} XP
+                    {t.status} · {t.ramCost} RAM · +{formatScore(t.reward)} XP
                   </small>
-                  <small>{Math.round(t.progress)}%</small>
+                  <small>{formatPercent(t.progress)}</small>
                   {extra > 0 && (
                     <small className={"projection " + (confirm ? "bad" : "")}>
-                      RAM {ram}% + {extra} → {total}%
+                      RAM {formatPercent(ram)} + {extra} → {formatPercent(total)}
                     </small>
                   )}
                   <progress max="100" value={t.progress} />
@@ -179,7 +180,7 @@ export function TaskWindow({ opened }: { opened?: GameEvent }) {
           <>
             <Activity task={task} level={level} />
             <label>
-              Work · {Math.round(task.progress)}%
+              Work · {formatPercent(task.progress)}
               <progress value={task.progress} max="100" />
             </label>
           </>

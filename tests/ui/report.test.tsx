@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { useGameStore } from "../../src/store/gameStore";
 import { ResultsScreen } from "../../src/screens/ResultsScreen";
 import type { GameState } from "../../src/shared/types";
+import { formatScore } from "../../src/components/format";
 
 // Server rendering normally reads Zustand's pre-run snapshot. Read the real
 // terminal snapshot instead, with no injected task progress or score.
@@ -29,7 +30,9 @@ it.each([false, true])("renders a real terminal report (win = %s)", (win) => {
   expect(read().phase).toBe(win ? "won" : "lost");
   const report = renderToStaticMarkup(<ResultsScreen />);
   expect(report).toContain(win ? "Session cleared" : "Session failed");
-  expect(report).toContain("<strong>" + read().score + "</strong>Final score");
+  expect(report).toContain(
+    "<strong>" + formatScore(read().score) + "</strong>Final score",
+  );
   expect(report).toContain(
     "<strong>" + read().stats.completedTasks + "</strong>Completed",
   );

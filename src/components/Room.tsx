@@ -13,9 +13,6 @@ export function Room() {
     >
       <div className="scene">
         <div className="rain" />
-        <div className="lamp" />
-        <div className="steam" />
-        <div className="beacons" />
       </div>
     </div>
   );

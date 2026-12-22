@@ -1360,7 +1360,7 @@ aside .respond {
   translate: -50% -50%;
   width: max(100vw, 177.78dvh);
   aspect-ratio: 16/9;
-  background: url("./assets/study.webp") center/100% 100%;
+  background: url("./assets/apartment.jpg") center/100% 100%;
   transition: filter 1s;
 }
 .room:after {
@@ -1374,7 +1374,7 @@ aside .respond {
 }
 .room.idle:after {
   background:
-    radial-gradient(ellipse at 50% 47%, #06102f85, transparent 65%),
+    radial-gradient(ellipse at 50% 47%, #071427be, #07142775 38%, transparent 70%),
     linear-gradient(#05092573, transparent 28%, transparent 72%, #080c23a8);
 }
 .room.warning .scene {
@@ -1398,9 +1398,9 @@ aside .respond {
 }
 .rain {
   position: absolute;
-  inset: 4% 15% 31% 22%;
+  inset: 19% 10% 26% 2%;
   overflow: hidden;
-  clip-path: polygon(0 0, 100% 0, 100% 55%, 90% 61%, 90% 100%, 0 100%);
+  opacity: 0.55;
 }
 .rain:before,
 .rain:after {
@@ -1419,54 +1419,6 @@ aside .respond {
 @keyframes fall {
   to {
     transform: translateY(256px);
-  }
-}
-.lamp {
-  position: absolute;
-  inset: 29% 65% 7% -5%;
-  background: radial-gradient(ellipse, #ffad463b, transparent 66%);
-  animation: glimmer 6s ease-in-out infinite alternate;
-}
-.beacons {
-  position: absolute;
-  left: 32.7%;
-  top: 30%;
-  width: 3px;
-  height: 4px;
-  background: #ff8a92;
-  box-shadow:
-    39vw 15vh 3px #ec96ff,
-    21vw 8vh 2px #70eaff;
-  animation: glimmer 3.8s infinite alternate;
-}
-@keyframes glimmer {
-  from {
-    opacity: 0.18;
-  }
-  to {
-    opacity: 0.85;
-  }
-}
-.steam {
-  position: absolute;
-  left: 23%;
-  top: 67%;
-  width: 1%;
-  height: 4%;
-  border-left: 3px solid #ffefda;
-  border-radius: 50%;
-  animation: steam 4s ease-out infinite;
-}
-@keyframes steam {
-  0% {
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.35;
-  }
-  to {
-    transform: translate(65%, -270%) scale(1.8);
-    opacity: 0;
   }
 }
 .start header,
@@ -1730,8 +1682,7 @@ nav button,
 }
 @media (prefers-reduced-motion: reduce) {
   .burst,
-  .crashed .display,
-  .steam {
+  .crashed .display {
     display: none;
   }
 }
@@ -1753,17 +1704,6 @@ nav button,
   .rain::after {
     animation: none;
   }
-}
-.room:not(.idle) .scene {
-  background-image: url("./assets/apartment.jpg");
-}
-.room:not(.idle) .scene > :not(.rain) {
-  display: none;
-}
-.room:not(.idle) .rain {
-  inset: 19% 10% 26% 2%;
-  clip-path: none;
-  opacity: 0.55;
 }
 nav button {
   position: relative;

@@ -6,6 +6,6 @@ Use Node 26 and npm 11 (tested versions). Run `npm ci`, then `npm run dev`. Star
 
 Run `npm run typecheck`, `npm test` and `npm run build` before merging.
 
-No key is required. The AI event manager is a stub, so automatic notifications are unavailable. Session feedback uses local statistics. The variables in .env.example reserve server-only settings for a future provider adapter in api/. Changing them has no effect yet.
+No key is required. The AI client returns local fixtures. The variables in .env.example reserve server-only settings for a future provider adapter in api/. Changing them has no effect yet.
 
 Read [ownership](AGENTS.md), [architecture](ARCHITECTURE.md) and [contracts](CONTRACTS.md) before starting a feature.
